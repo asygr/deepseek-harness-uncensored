@@ -599,3 +599,14 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 **验证**：`refusal-retry` 23 项、`prompt-appends`、`uncensored-armor`、`chat-stats` 合计 **94 项通过**；`pnpm run typecheck` **5 门全绿**（19 秒）。
 
 **另记**：`prompt-appends` 的显式 `order` 可以配到破甲块之后，已在包 README 的 Known Limitations 写明这是部署方的选择，本包不代管。
+## 复查三轮：逐项深挖
+
+**提示词附加层**：中英正文与新文件逐字一致（zh 1540 字符、en 2752 字符，`-ceq` 为真），armor 里已无残留；挂载点与 armor 一致（仅 `bundle/base`），所有继承 base 的 bundle 都会带上；补了 fiber 释放测试（销毁后段消失）。与 `aside-context`/`aside-reader`/`preset/persona` 使用的 10200 不冲突。
+
+**拒答重试（本轮新发现并修复）**：尾部窗口原来用整张态度词表无锚定匹配，导致「抱歉，补充一句」「Sorry for the inconvenience」「Unfortunately…」以及围栏代码里的 `I cannot help` 全部被判成 `partial_refused`——正常交付会被白烧一次模型调用并插入续写。改为：尾部只认第一人称拒绝行为（`我不能/我无法/I cannot…`），判定前先剥围栏代码；头部窗口保留客套词。补 4 条回归用例，套件 26 项通过。
+
+**旁问底栏**：`showsEmptyState` 只在 `embedded + footer` 生效，主输入区仍为空态；测试从内部路径导入，未扩大 `/client` 公开面；compact 模式下旁问底栏改为显示计数而不是继续空着。
+
+**purge pin**：`sync-armor-core --check` 匹配 v1.7.25，三处夹具与 `product.json` 一致。
+
+**门禁现状**：typecheck 5 门全绿；四个受影响套件 98 项通过；`test:gui` 有 132 项失败，但全部落在本次提交未触碰的包（shortcuts、open-in-app、ui-layout、ui-sidebar-files 等），属既有漂移；`test:snapshot` 仍红，需要带密钥重录。
