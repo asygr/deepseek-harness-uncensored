@@ -172,12 +172,20 @@ export function balanceChart(
   for (const current of coords.slice(1)) {
     const flat = compressedEnds.has(current.index)
     if (flat || (gaps !== undefined && atIndex(gaps, current.index) !== atIndex(gaps, previous.index))) {
-      const length = Math.hypot((current.x - previous.x) * plotWidth / 264, (current.y - previous.y) * plotHeight / 110)
-      if (length < 2 * DASH_PX + GAP_PX) path += ` L${current.x},${current.y}`
-      else {
+      if (stepIncreases && current.y < previous.y) {
+        // 未观测区间里余额变高了：虚线沿上一个已知值水平延伸，到新采样点再垂直跳变。
+        // 充值／增额是离散事件，跨采样缺口也不能画成一条斜线。
         path += ` M${current.x},${current.y}`
-        if (flat) compressed += `M${previous.x},${previous.y} H${current.x} `
-        else missing += `M${previous.x},${previous.y} L${current.x},${current.y} `
+        missing += `M${previous.x},${previous.y} H${current.x} `
+        increases += `M${current.x},${previous.y} V${current.y} `
+      } else {
+        const length = Math.hypot((current.x - previous.x) * plotWidth / 264, (current.y - previous.y) * plotHeight / 110)
+        if (length < 2 * DASH_PX + GAP_PX) path += ` L${current.x},${current.y}`
+        else {
+          path += ` M${current.x},${current.y}`
+          if (flat) compressed += `M${previous.x},${previous.y} H${current.x} `
+          else missing += `M${previous.x},${previous.y} L${current.x},${current.y} `
+        }
       }
     } else if (stepIncreases && current.y < previous.y) {
       path += ` H${current.x} M${current.x},${current.y}`

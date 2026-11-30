@@ -28,8 +28,17 @@ it('draws nothing, one dot, or a bounded curve', () => {
   expect(long.points.endsWith('304,12')).toBe(true)
 })
 
-it('dashes the connector across an interval without a sample', () => {
-  const dense = Array.from({ length: 10 }, (_, index) => ({ time: index * 15_000, value: 100 - index }))
+it('keeps an addition across an unobserved interval vertical instead of diagonal', () => {
+  const dense = Array.from({ length: 6 }, (_, index) => ({ time: index * 15_000, value: 10 }))
+  const jumped = [...dense, { time: dense[5]!.time + 2 * 3_600_000, value: 40 }]
+  const chart = balanceChart(jumped, { stepIncreases: true, dashes: true })
+  expect(chart.gaps).toMatch(/^M[\d.]+,98 H304$/u)
+  expect(chart.increases).toBe('M304,98 V12')
+  expect(chart.path).toMatch(/ M304,12$/u)
+  expect(chart.path ?? '').not.toContain('L304')
+})
+
+it('dashes the connector across an interval without a sample', () => {  const dense = Array.from({ length: 10 }, (_, index) => ({ time: index * 15_000, value: 100 - index }))
   const resumed = [...dense, { time: dense[9]!.time + 2 * 3_600_000, value: 80 }]
   const chart = balanceChart(resumed, { stepIncreases: true, dashes: true })
   expect(chart.gaps).toMatch(/^M[\d.]+,[\d.]+ L304,98$/u)
