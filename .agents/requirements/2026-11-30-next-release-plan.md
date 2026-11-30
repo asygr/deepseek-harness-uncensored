@@ -675,3 +675,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - 补齐 `ui-settings/src/client/contract/slots.ts` 缺失的共享声明：`settingsNavigation` 服务（含 `settings/section-opened` 事件）与四个槽 `settings.models.account`、`settings.budget.item`、`settings.budget.account`、`settings.plugins.tab`，并补 `SettingsPluginsTabOwnerProps`。这一处修复同时降低了 `ui-settings-account` 与 `ui-settings-*` 的错误。
 - `ui-plugin-manager` 清零（17 → 0）：补 `clientSyncing`/`clientSyncFailed`/`clientSyncRetry` 八语言词条；安装失败字段改经 `failure.error` 读取 `code`/`incompatible`；`plugins.tab` owner props 补 `page`/`openPage`/`closePage`；更新对话框补 `onApproveBuilds`。
 - 客户端聚合 242 → 205。剩余集中在 `ui-settings-account`(29)、`ui-workspace`(28)、`client-ui-forge`(20)、`ui-subagent`(20)、`client-ui-cot-translation`(16)。
+
+## 内核 alpha.3 移植：第 12 轮记录（2026-11-30）
+
+- 解决一整类模块解析错误：内核工作区缺少 workspace 链接（`@deepseek-ai/dsh-spend-limit`），补依赖声明并 `pnpm install`；`packages/team/agent-team`、`packages/guard/spend-limit` 的 `lib/types` 未构建，导致 `/client`、`/types` 子路径解析不到，补构建。
+- `ui-sidebar-documentpreview` 的缩放类型导入指向不存在的 `./types.ts`，实际文件为 `zoom-types.ts`。
+- `ui-primitives` 根入口（与 `./client` 同源）补 `StatPopover` 导出；`SessionSpending` 的 `useRef` 补初值参数。
+- 客户端聚合 205 → 181，`ui-settings-account` 29 → 7。剩余集中在 `ui-workspace`(28)、`client-ui-forge`(20)、`ui-subagent`(20)、`client-ui-cot-translation`(16)。
