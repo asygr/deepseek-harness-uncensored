@@ -169,34 +169,46 @@ export function balanceChart(
   const gaps = dashes ? gapEnds(samples, gapThreshold(samples)) : undefined
   let path = `M${first.x},${first.y}`, increases = '', compressed = '', missing = ''
   let previous = first
-  for (const current of coords.slice(1)) {
+  /** Y the drawn line sits at; a run of increases holds it until the run ends. */
+  let anchor = first.y
+  for (let index = 1; index < coords.length; index += 1) {
+    const current = atIndex(coords, index)
+    const next = coords[index + 1]
     const flat = compressedEnds.has(current.index)
-    if (flat || (gaps !== undefined && atIndex(gaps, current.index) !== atIndex(gaps, previous.index))) {
-      if (stepIncreases && current.y < previous.y) {
-        // 未观测区间里余额变高了：虚线沿上一个已知值水平延伸，到新采样点再垂直跳变。
-        // 充值／增额是离散事件，跨采样缺口也不能画成一条斜线。
+    const gap = gaps !== undefined && atIndex(gaps, current.index) !== atIndex(gaps, previous.index)
+    if (stepIncreases && current.y < previous.y) {
+      // Additions are discrete events: hold the value the run started from and
+      // jump once, at the last sample of the run. Drawing one vertical per sample
+      // turns a trickle of increments into a diagonal.
+      const continuing = next !== undefined
+        && next.y < current.y
+        && !compressedEnds.has(next.index)
+        && !(gaps !== undefined && atIndex(gaps, next.index) !== atIndex(gaps, current.index))
+      if (flat || gap) missing += `M${previous.x},${anchor} H${current.x} `
+      else path += ` H${current.x}`
+      if (!continuing) {
         path += ` M${current.x},${current.y}`
-        missing += `M${previous.x},${previous.y} H${current.x} `
-        increases += `M${current.x},${previous.y} V${current.y} `
-      } else {
-        const length = Math.hypot((current.x - previous.x) * plotWidth / 264, (current.y - previous.y) * plotHeight / 110)
-        if (length < 2 * DASH_PX + GAP_PX) path += ` L${current.x},${current.y}`
-        else {
-          path += ` M${current.x},${current.y}`
-          if (flat) compressed += `M${previous.x},${previous.y} H${current.x} `
-          else missing += `M${previous.x},${previous.y} L${current.x},${current.y} `
-        }
+        increases += `M${current.x},${anchor} V${current.y} `
+        anchor = current.y
       }
-    } else if (stepIncreases && current.y < previous.y) {
-      path += ` H${current.x} M${current.x},${current.y}`
-      increases += `M${current.x},${previous.y} V${current.y} `
+      previous = current
+      continue
+    }
+    if (flat || gap) {
+      const length = Math.hypot((current.x - previous.x) * plotWidth / 264, (current.y - previous.y) * plotHeight / 110)
+      if (length < 2 * DASH_PX + GAP_PX) path += ` L${current.x},${current.y}`
+      else {
+        path += ` M${current.x},${current.y}`
+        if (flat) compressed += `M${previous.x},${previous.y} H${current.x} `
+        else missing += `M${previous.x},${previous.y} L${current.x},${current.y} `
+      }
     } else path += ` L${current.x},${current.y}`
+    anchor = current.y
     previous = current
   }
   const series = { kind: 'series' as const, points, range, positions }
   if (!stepIncreases && runs.length === 0 && missing === '') return series
-  return { ...series, path, increases: increases.trimEnd(), compressed: compressed.trimEnd(), gaps: missing.trimEnd() }
-}
+  return { ...series, path, increases: increases.trimEnd(), compressed: compressed.trimEnd(), gaps: missing.trimEnd() }}
 
 function downsample(items: readonly BalanceChartSample[], max: number): number[] {
   if (items.length <= max) return items.map((_sample, index) => index)
