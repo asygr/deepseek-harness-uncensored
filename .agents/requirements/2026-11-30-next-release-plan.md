@@ -626,3 +626,22 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 **连带修复**：三个 `tsconfig.base.json` 映射指向已搬迁的包根（`ui-slots`、`ui-primitives`、`ui-dockkit` 的入口已移到 `src/client/index.ts`，映射仍指向 `src` 目录），导致解析回退到未构建的 `lib` 声明；已改为指向 `src/client/index.ts`。
 
 **剩余**：客户端聚合 1086 个错误，集中在 `ui-conversation`(62)、`ui-sidebar-documentpreview`(50)、`ui-settings-account`(49)、`ui-workspace`(40) 等约 40 个包；错误码以 `TS1361`(218，类型只导入当值用)、`TS7006`(112，隐式 any)、`TS2739`(102，缺属性) 为主，都属于我们这侧客户端 API 与上游 alpha.3 的接口漂移，需要按包逐个对齐。
+## 内核 alpha.3 升级内容盘点（供决策）
+
+**包级差异（精确统计）**：主线 405 包、内核合并树 430 包。
+
+只在主线（都不是功能丢失）：`context/prompt-appends`（本次新增）、`core/tool-executor-native`、`core/tool-executor-ptc`、`document/tool-office`——后三者是改名，对应内核里的 `tool-registry-native`、`tool-registry-ptc`、`tool-document`。
+
+只在内核（alpha.3 带来的新能力，共 29 个包）：
+
+- 语音与朗读：`experimental/text-to-speech`、`text-to-speech-deepseek`、`speech-to-text-deepseek`、`read-aloud`、`read-aloud-bundle`、`client-ui-read-aloud`
+- 会话协作：`client-ui-sidechat`、`client-ui-session-panel`、`client-ui-session-status`、`experimental/im`、`im-bundle`、`im-session-commands`
+- 执行环境：`environment`、`environment-local`、`environment-ssh`、`environment-ssh-config`、`sandbox-policy-git`
+- 界面与渲染：`ui-responsive`、`ui-connector-account`、`client-ui-connectors`、`client-ui-office-frame-forwarding`、`office-frame-forwarding-bundle`、`frame-forwarding`、`shared-texture`
+- 其它：`mcp-account`、`llm-mock`
+
+**语音输入不受影响**：`experimental/client-ui-voice-input` 在两个树里都存在，合并没有删掉它。
+
+**必须逐个复验的 DSHU 功能**：四模式与模式锁、旁问、随问、额度与余额曲线、输入预测、跨对话记忆、写作资料、REA、破甲、插件管理、代理面板、语音输入、目标保护。
+
+**需要你决策的点**：alpha.3 的朗读/语音转文字/旁聊/IM/远端环境这些默认是否进 base bundle；以及 alpha.3 把 `tool-executor-*` 改名为 `tool-registry-*`、`tool-office` 改名 `tool-document` 后，写作资料与技能手册里引用的工具名是否要跟着改（不改会指向不存在的工具）。
