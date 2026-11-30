@@ -645,3 +645,14 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 **必须逐个复验的 DSHU 功能**：四模式与模式锁、旁问、随问、额度与余额曲线、输入预测、跨对话记忆、写作资料、REA、破甲、插件管理、代理面板、语音输入、目标保护。
 
 **需要你决策的点**：alpha.3 的朗读/语音转文字/旁聊/IM/远端环境这些默认是否进 base bundle；以及 alpha.3 把 `tool-executor-*` 改名为 `tool-registry-*`、`tool-office` 改名 `tool-document` 后，写作资料与技能手册里引用的工具名是否要跟着改（不改会指向不存在的工具）。
+## 内核合并：遗漏盘点与新功能挂载
+
+**#35 已修**（`675c17ad89`）：更新检查在 GitHub API 返回 403 限流时，改读发布的静态 feed（`latest.yml` 家族，按平台选 `latest-mac.yml` / `latest-linux*.yml`），版本从安装包 URL 的 tag 解析，校验沿用 feed 的 sha512。两处版本比较统一用 `runtimeProductVersion()` 归一化，避免四段版本被 semver 拒绝。桌面更新测试 **16 项全过**。
+
+**alpha.2 升级确实有遗漏**：拿 `dsh-v0.2.3-alpha.2` 标签对比，上游有而我们没有的包共 **13 个**——`connector/` 系列 9 个（cli-account、dingtalk、feishu、linear、notion、tencent-docs、tencent-meeting、upstream-skills、wecom）、`client/ui-connector-account`、`client/ui-session-panel`、`client/ui-session-status`、`mcp/mcp-account`、`session/session-persistence-sqlite`。其中三个 UI 包在合并树里已有，其余已在合并树恢复。
+
+**新功能进 base bundle**（按决策执行）：在 `packages/bundle/base/cordis.patch.yml` 追加 14 行——语音合成/识别/朗读（`text-to-speech`、`text-to-speech-deepseek`、`speech-to-text-deepseek`、`read-aloud`）、`shared-texture`、`mcp-account`，以及恢复的连接器 7 个与 `cli-account`；`bundle/base/package.json` 同步声明依赖，`tsconfig.base.json` 映射与 `tsconfig.host.json` 引用一并补齐。
+
+**又一处合并遗漏**：`packages/bundle/web-app/presets/cordis.patch.yml`（模式组合的入口补丁）在合并树里根本不存在，`verify-cordis-config` 因此直接 ENOENT。按上游补回后，进一步做了一次全量比对：上游 `packages/` 下 13311 个文件里有 **176 个**在我们树中缺失（`session-persistence-sqlite` 69、`ui-sidebar-documentpreview` 17、`ui-conversation` 12 等），已全部按 alpha.3 补齐。
+
+**代价与结论**：补齐这 176 个文件后，客户端聚合错误从 1086 涨到 **1247**——说明这些上游文件的接口期望与我们这侧的契约是**双向不一致**的（我们改过的契约缺上游成员，上游组件又用我们没实现的成员），单纯补文件不解决问题。客户端面需要按包做语义合并，宿主面已保持六门全绿。
