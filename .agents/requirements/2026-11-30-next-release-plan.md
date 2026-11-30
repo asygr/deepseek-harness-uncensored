@@ -682,3 +682,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - `ui-sidebar-documentpreview` 的缩放类型导入指向不存在的 `./types.ts`，实际文件为 `zoom-types.ts`。
 - `ui-primitives` 根入口（与 `./client` 同源）补 `StatPopover` 导出；`SessionSpending` 的 `useRef` 补初值参数。
 - 客户端聚合 205 → 181，`ui-settings-account` 29 → 7。剩余集中在 `ui-workspace`(28)、`client-ui-forge`(20)、`ui-subagent`(20)、`client-ui-cot-translation`(16)。
+
+## 内核 alpha.3 移植：第 13 轮记录（2026-11-30）
+
+- 恢复图元组的两个 DSHU 能力：`Switch` 的 `busy`（`aria-busy`、写入进行中拒绝输入，覆盖 `disabled`）与 `Modal` 的 `enter: 'rise' | 'fade'`（含 `dialogFade` 动画）。二者都是上游版 `index.ts`/组件覆盖我们的结果。
+- 再次清理 1899 个被重新提交进 `src/` 的编译产物，并把 `ui-primitives` 测试里按旧目录布局写的导入（`../src/X.tsx` → `../src/client/X.tsx`）改对；此前 25 个测试套件因此无法加载。
+- 验证过 `overlay-presence` 的 3 个失败在**回退我的改动后仍然存在**，属内核树既有问题，非本轮引入。
+- 客户端聚合 181 → 172，`ui-settings-account` 1 条（`settings.notice` 组件的 props 与槽位 owner props 签名不匹配）。
