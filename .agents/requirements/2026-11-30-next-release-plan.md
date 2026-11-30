@@ -751,3 +751,11 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - 修正上一轮的自伤：`SessionInput` 加了 `canInsertReferences`/`addReferences` 契约，但 `SessionInputShell` 未实现，导致类不符合接口；本轮补上类方法，`actions` 改为转发。
 - `ui-tool` 恢复图像结果的可读标签：`toolRowModel` 与 `resultText` 接受图像格式化回调，图片块在结果里读作「附件名 (尺寸)」而不是原始 JSON；`read-family-row` 的 `ToolFileInjected` 改从契约文件导入。
 - 剩余 42 条集中在四个已记录/待处理项：`ui-connector-account`(8，Host 远程缺失)、`ui-schedule`(6，33 条待译词条)、forge(6)、`client-runtime`(5)，其余零散 1-3 条。
+
+## 内核 alpha.3 移植：第 22 轮记录（2026-11-30）
+
+- 客户端聚合 42 → 37，`client-ui-forge` 清零（6 → 0）。
+- 修正第 17 轮的漏项：`conversation.content` 的 `onWorkspaceSelected` 当时只加进契约、没有消费方，内嵌对话选工作区实际无效；本轮在 `ConversationContent` 的 `onPick` 里接通，并把 `headline` 串到 `HeroShell`（该组件本就支持自定义标题）。同时补 `WorkspaceSessionAdopter` 类型。
+- 变更请求卡的动作参数不兼容：卡片提供的是面板条目的投影（`ChangeRequestEntry`），写入路径需要完整条目；改为按 `url` 查回完整条目再调用。
+- `coarsePointer` 改为可选：本树没有 JS 侧的粗指针检测，触屏适配由 CSS 媒体查询承担，JS 侧读作「精细指针」。
+- 剩余 37 条：`ui-connector-account`(8)、`ui-schedule`(6)、`client-runtime`(5)、`ui-settings-general`(3)、liveshare(3)、documentpreview(2) 及零散 1 条若干。
