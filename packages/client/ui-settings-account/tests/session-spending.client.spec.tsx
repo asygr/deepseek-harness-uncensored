@@ -86,7 +86,29 @@ it('keeps the last amount while a refreshed address loads and clears it for anot
   expect(screen.getByRole('button', { name: 'Conversation cost: —' })).toBeTruthy()
 })
 
-it('shows both footer readings in an embedded occurrence that asks for the full footer', () => {
+it('bills a side conversation to the conversation it was opened from', () => {
+  const sideId = SessionId('cost-side-child')
+  const parentId = SessionId('cost-side-parent')
+  const session = createSnapshotStore({ sessionId: sideId, running: false, blank: false, pendingSubmissions: [],
+    removed: false, subagent: null, openState: 'open' as const, openError: null, hasMore: false, loadingOlder: false,
+    promptError: null, lastAgentError: null, promptAttempted: true, awaitingFirstTurn: false })
+  const state = createSnapshotStore<SpendingState>({ failed: false, saving: false, toast: null, data: undefined })
+  const cost = { total: 0.07, requests: 1, unpricedRequests: 0, points: [{ time: 1000, total: 0.07 }] }
+  // The side conversation is listed under its parent, which is whose bill it shares.
+  const listing = createSnapshotStore({ ids: [sideId], byId: { [sideId]: { id: sideId, parentId } },
+    phase: 'ready' as const, projectionsBySession: {} })
+  const addresses: string[] = []
+  const props = { sessionId: sideId, useSession: bindSnapshotSelector(session), useSpending: bindSnapshotSelector(state),
+    useProjection: () => undefined, useSessions: bindSnapshotSelector(listing),
+    useResource: (address: string) => { addresses.push(address); return { status: 'live' as const, value: cost } },
+    t: makeTranslate(en),
+  } as Parameters<typeof SessionSpending>[0]
+  render(<SessionSpending {...props} occurrence="embedded" footer />)
+  expect(addresses.every(address => address.startsWith(`dsh-resource://session-cost/${parentId}`))).toBe(true)
+  expect(screen.getByRole('button', { name: 'Conversation cost: ￥0.07' })).toBeTruthy()
+})
+
+it('shows the shared bill but not the quota state in an embedded footer', () => {
   const cost = { total: 0.04, requests: 1, unpricedRequests: 0, points: [{ time: 1000, total: 0.04 }] }
   const props = { sessionId: SessionId('cost-side'), useSession: bindSnapshotSelector(createSnapshotStore({ blank: false, running: false })),
     useSpending: bindSnapshotSelector(createSnapshotStore<SpendingState>({ failed: false, saving: false, toast: null, data: {
@@ -98,11 +120,14 @@ it('shows both footer readings in an embedded occurrence that asks for the full 
     useResource: () => ({ status: 'live' as const, value: cost, failure: undefined }), t: makeTranslate(en),
   } as Parameters<typeof SessionSpending>[0]
   const view = render(<SessionSpending {...props} occurrence="embedded" footer />)
+  // A side conversation reports the bill it shares with its parent and leaves
+  // the quota state to the conversation the user opened.
   expect(screen.getByRole('button', { name: 'Conversation cost: ￥0.04' })).toBeTruthy()
-  expect(screen.getByRole('button', { name: 'Spending limits: Off' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'Spending limits: Off' })).toBeNull()
   // Every other embedded occurrence keeps the readings out of its composer.
   view.rerender(<SessionSpending {...props} occurrence="embedded" />)
   expect(screen.queryByRole('button', { name: /^(Conversation cost|Spending limits):/u })).toBeNull()
   view.rerender(<SessionSpending {...props} occurrence="main" />)
   expect(screen.getByRole('button', { name: 'Conversation cost: ￥0.04' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Spending limits: Off' })).toBeTruthy()
 })
