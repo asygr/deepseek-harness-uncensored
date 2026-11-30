@@ -711,3 +711,11 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - `client-ui-forge` 补齐变更请求面板的九组本地化词条（八个语言各自文本取自发布树）：`changes.empty`、`changes.emptyHint`、`changes.local.files`、`changes.local.refs`、`changes.title`、`refresh`、`header.label`、`checkout.copyWorktreePath`、`checkout.copyProjectPath`。forge 20 → 11。
 - 过程教训：该字典文件的非中文块带类型标注（`export const en: Record<ForgePanelKey, string> = {`），按 `export const X = {` 匹配会漏掉七种语言；另因 CRLF 与 `{count}` 占位符，朴素的花括号计数与行尾锚点都会失配。连续两次脚本改坏文件后回退，最终以显式语言→文本表逐块插入，`changes.title` 等键各出现 8 次、无重复。
 - 客户端聚合 143 → 134。剩余：`ui-subagent`(19)、`client-ui-cot-translation`(16)、`ui-chat`(13)、`client-ui-forge`(11)。
+
+## 内核 alpha.3 移植：第 17 轮记录（2026-11-30）
+
+- `ui-subagent` 清零（19 → 0）：
+  - `ui-conversation` 补 `WorkspaceSelectedHandler` 类型与 `conversation.content` 工厂的 `onWorkspaceSelected` 输入——侧栏会话内嵌对话在空态选择工作区的能力此前两端都缺；
+  - 声明 `@deepseek-ai/dsh-agent-team` 依赖并安装 workspace 链接（该包 `/client` 子路径靠链接解析）；
+  - 补 `list.less`、`list.more`、`list.foldName`、`indicator.running`、`hover.owner` 八语言词条（发布树无这些键，属内核独有功能，文本按既有措辞新写）。
+- 客户端聚合 134 → 108。剩余：`client-ui-cot-translation`(16)、`ui-chat`(13)、`ui-connector-account`(8)、`ui-agent-team`(6)、forge(6)、`session-inspector`(6)。
