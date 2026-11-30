@@ -727,3 +727,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - **已知功能缺口（非类型问题）**：`compaction-summary` 页签类型在内核树中没有注册。打开方（ui-chat 的 compaction-preview）与渲染方（documentpreview 的 SummaryPreview）都在，中间缺注册环节，因此压缩摘要目前无法在侧栏打开；`openContent(kind, params, {key})` 的 DSHU 专用接口也不存在，已改用 `openTab(kind, { params })`，代价是丢失「重复打开同一摘要时聚焦已有页签」的语义。
 - 本地化教训：ui-chat 的语言块用 `...en` 展开继承英文，再覆盖个别键；把新键加进每个语言块会触发 TS2783（展开与显式同名属性）。新键只需加在 zh（键源）与 en 两块。
 - 客户端聚合 108 → 77。
+
+## 内核 alpha.3 移植：第 19 轮记录（2026-11-30）
+
+- 补齐上一轮暴露的功能缺口：`compaction-summary` 页签类型现已在 `ui-sidebar-documentpreview` 注册——类型定义、`SidebarRightTabParamsMap` 参数表、以及以 `SummaryPreview` 为页体的 `sidebar.right.pane.tab` 槽；ui-chat 的打开方因此不再依赖已不存在的 `openContent`。**残余差异**：DSHU 的 `openContent(kind, params, { key })` 能按「会话 + 序号」聚焦已有页签，现改为 `openTab(kind, { params })`，重复打开同一摘要会开新页而非聚焦；如需恢复需在 sidebar 服务上新增带 identity 的打开入口。
+- `ui-primitives` 的 `MarkdownText` 恢复 `tone`（`primary` / `secondary`），落到 `data-markdown-tone` 与两条配色规则——随问的回答文字强调色此前丢失。
+- 验证：`ui-chat` 的 58 个测试失败在暂存本轮改动前后**完全一致**，属既有问题。
+- 客户端聚合 77 → 74，`ui-chat` 13 → 0。
