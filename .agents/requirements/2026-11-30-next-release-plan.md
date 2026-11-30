@@ -669,3 +669,9 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 
 - 完成 `packages/client/ui-session-status` 退役：主线 2026.11.30 版本已无此包，上游 `ui-session` 提供同一 `sessionStatus` 服务、`useSessionStatus` 钩子与 `SessionStatus` 类型。消费者改用 `@deepseek-ai/dsh-client-ui-session/client`，路径别名、清单依赖、工程引用一并移除。
 - 重要结论：退役后错误数从 172 升到 242，原因是此前引用链断裂导致若干客户端包被 tsc 跳过、从未参与检查。242 才是真实基线，新增的约 70 条集中在 `ui-plugin-manager`(17)、`client-ui-forge`(20)、`client-ui-cot-translation`(16)、`ui-connector-account`(8)、`ui-agent-team`(6) 等包，类型为本地化键与槽名漂移，与 `ui-settings-account` 同类。
+
+## 内核 alpha.3 移植：第 11 轮记录（2026-11-30）
+
+- 补齐 `ui-settings/src/client/contract/slots.ts` 缺失的共享声明：`settingsNavigation` 服务（含 `settings/section-opened` 事件）与四个槽 `settings.models.account`、`settings.budget.item`、`settings.budget.account`、`settings.plugins.tab`，并补 `SettingsPluginsTabOwnerProps`。这一处修复同时降低了 `ui-settings-account` 与 `ui-settings-*` 的错误。
+- `ui-plugin-manager` 清零（17 → 0）：补 `clientSyncing`/`clientSyncFailed`/`clientSyncRetry` 八语言词条；安装失败字段改经 `failure.error` 读取 `code`/`incompatible`；`plugins.tab` owner props 补 `page`/`openPage`/`closePage`；更新对话框补 `onApproveBuilds`。
+- 客户端聚合 242 → 205。剩余集中在 `ui-settings-account`(29)、`ui-workspace`(28)、`client-ui-forge`(20)、`ui-subagent`(20)、`client-ui-cot-translation`(16)。
