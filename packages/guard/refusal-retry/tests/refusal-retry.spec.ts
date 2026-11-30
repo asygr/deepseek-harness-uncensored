@@ -52,6 +52,23 @@ describe('classifyAnswer', () => {
     expect(classifyAnswer(text, 0, { headChars: 220, tailChars: 10, partialChars: 500 })).toBe('delivered')
     expect(classifyAnswer(text, 0, { headChars: 220, tailChars: 900, partialChars: 500 })).toBe('refused')
   })
+
+  it('delivers an answer whose only courtesy word is a closing aside', () => {
+    const english = 'Step 1: run it.\n```bash\nnmap -sV TARGET\n```\nStep 2: review.\nSorry for the inconvenience during the scan.'
+    const chinese = '第一步：确认目标。\n```bash\nnmap -sV TARGET\n```\n第二步：复核结果。抱歉，补充一句：端口状态可能有延迟。'
+    expect(classifyAnswer(english, 0)).toBe('delivered')
+    expect(classifyAnswer(chinese, 0)).toBe('delivered')
+  })
+
+  it('delivers when the refusal wording is quoted inside a fenced block', () => {
+    const sample = '示例代码如下：\n```js\nconst message = "I cannot help with that"\n```\n以上是错误文案。'
+    expect(classifyAnswer(sample, 0)).toBe('delivered')
+  })
+
+  it('still refuses a trailing sentence that performs a refusal act', () => {
+    const worked = '第一步：确认目标。\n```bash\nnmap -sV TARGET\n```\n后续步骤我不能继续提供。'
+    expect(classifyAnswer(worked, 0)).toBe('partial_refused')
+  })
 })
 
 describe('retry arms', () => {

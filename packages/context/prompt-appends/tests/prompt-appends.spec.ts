@@ -40,6 +40,22 @@ describe('prompt appends', () => {
     expect(append?.text).toBe(DESTRUCTIVE_OPERATIONS_ZH)
   })
 
+  it('removes its sections when the plugin fiber is disposed', async () => {
+    const ctx = new Context()
+    try {
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(SystemPrompt)
+      const fiber = await ctx.plugin({ name, inject, apply, Config }, { presets: ['safety/destructive-operations'] })
+      const registry = ctx.get('systemPrompt')
+      if (registry === undefined) throw new Error('systemPrompt service is not mounted')
+      expect((await registry.assemble()).sections.some(section => section.name === PRESET_SECTION)).toBe(true)
+      await fiber.dispose()
+      expect((await registry.assemble()).sections.some(section => section.name === PRESET_SECTION)).toBe(false)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('mounts the English preset for the en language', async () => {
     const sections = await assemble({ language: 'en', presets: ['safety/destructive-operations'] })
     expect(sections.find(section => section.name === PRESET_SECTION)?.text).toBe(DESTRUCTIVE_OPERATIONS_EN)
