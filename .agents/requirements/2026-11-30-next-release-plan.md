@@ -759,3 +759,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - 变更请求卡的动作参数不兼容：卡片提供的是面板条目的投影（`ChangeRequestEntry`），写入路径需要完整条目；改为按 `url` 查回完整条目再调用。
 - `coarsePointer` 改为可选：本树没有 JS 侧的粗指针检测，触屏适配由 CSS 媒体查询承担，JS 侧读作「精细指针」。
 - 剩余 37 条：`ui-connector-account`(8)、`ui-schedule`(6)、`client-runtime`(5)、`ui-settings-general`(3)、liveshare(3)、documentpreview(2) 及零散 1 条若干。
+
+## 内核 alpha.3 移植：第 23 轮记录（2026-11-30）
+
+- 客户端聚合 37 → 30。`client-runtime`(5→0)、`ui-settings-general`(3→0) 清零。
+- `client-runtime`：测试装配从包根导入 `bootClient`/`mountClient`/`assertEntriesActive`，但根入口只转出 4 个符号；改为按子路径 `.../src/boot-client.ts`、`.../src/mount.ts` 导入。固定主题快照补 `sunLocation`（取产品默认值）。
+- **设置通用页存在行为变化，需要产品侧确认**：该页本来自带「分组标题 + 卡片」结构，分组账本（`groups` 钩子）在本树中没有任何生产者；上游各包注册的是扁平的 `settings.general.item` 行。本轮让页面同时渲染扁平条目并提供空的分组账本，于是**设置页的分组标题不再出现**，行项目前是平铺的。若需要恢复分组外观，需要为 `groups` 重新引入生产者（把扁平条目按归属归组）。
+- 剩余 30 条：`ui-connector-account`(8)、`ui-schedule`(6)、liveshare(3)、documentpreview(2)、零散 1 条若干。
