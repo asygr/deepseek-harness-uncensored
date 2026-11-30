@@ -656,3 +656,6 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 **又一处合并遗漏**：`packages/bundle/web-app/presets/cordis.patch.yml`（模式组合的入口补丁）在合并树里根本不存在，`verify-cordis-config` 因此直接 ENOENT。按上游补回后，进一步做了一次全量比对：上游 `packages/` 下 13311 个文件里有 **176 个**在我们树中缺失（`session-persistence-sqlite` 69、`ui-sidebar-documentpreview` 17、`ui-conversation` 12 等），已全部按 alpha.3 补齐。
 
 **代价与结论**：补齐这 176 个文件后，客户端聚合错误从 1086 涨到 **1247**——说明这些上游文件的接口期望与我们这侧的契约是**双向不一致**的（我们改过的契约缺上游成员，上游组件又用我们没实现的成员），单纯补文件不解决问题。客户端面需要按包做语义合并，宿主面已保持六门全绿。
+## 缺口清单已独立成文
+
+完整清单见 [2026-11-30-release-gap-list.md](2026-11-30-release-gap-list.md)：A 内核（宿主已完成、客户端 1247 错/62 包、176 个补回文件、重命名联动、alpha.2 历史遗漏 13 包、新功能挂载、kernel pin）；B 自有功能保留复验 12 项；C 测试与门禁（快照 262、test:gui 132、两处既有门禁红）；D 已知限制 5 条；E 打包与发布；F 建议执行顺序。
