@@ -696,3 +696,12 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - `SessionReferenceSourceMap` 补 `recentViews` 来源标签（该映射本就是声明合并可扩展的，各客户端包各自登记自己的来源）。
 - `ui-primitives` 的 `StateDot` 移植 `dashed` 外观：依赖会话的进行中工作画虚线环，与主体自身的实线环区分；`state-dot` 12 项测试通过。
 - 客户端聚合 172 → 154，`ui-workspace` 28 → 11。
+
+## 内核 alpha.3 移植：第 15 轮记录（2026-11-30）
+
+- `ui-workspace` 清零（28 → 0）：
+  - `contextMenu.button` 工厂与组件接受 `className`（布局类由调用方决定，包内保留几何类）；
+  - `WorkspacePicker` 的 `selectedId` 空值归一为 `undefined`，空结果文案复用已存在的 `picker.noMatches`，不再引入 `picker.noResults`；
+  - 定义并导出 `SessionDragType`（`application/x-dsh-session`），补回会话拖拽载荷类型。
+- 验证：`ui-workspace` 的 15 个测试失败在暂存本轮改动前后**完全一致**，属内核树既有问题，非本轮引入。
+- 客户端聚合 172 → 143。剩余集中在 `client-ui-forge`(20)、`ui-subagent`(19)、`client-ui-cot-translation`(16)、`ui-chat`(13)。
