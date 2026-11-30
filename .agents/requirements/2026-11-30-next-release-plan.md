@@ -744,3 +744,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - **两个已记录的缺口**：
   1. `ui-connector-account`(8)：其 Host 侧远程命名空间 `connectorAccounts` 不在本仓，`ClientRemote` 的成员由 typert 生成器产出，无法在客户端侧补齐；该包未被任何 bundle 挂载，但被 10 余个 connector/mcp 包以类型依赖引用，不能简单退役。
   2. `ui-schedule`(6)：推荐目录有 8 个推荐 id、每个 4 个键加标题共 33 个词条，八语言文案需人工撰写，属翻译任务而非类型任务。
+
+## 内核 alpha.3 移植：第 21 轮记录（2026-11-30）
+
+- 客户端聚合 55 → 42。`ui-tool`、`ui-agent-team` 清零。
+- 修正上一轮的自伤：`SessionInput` 加了 `canInsertReferences`/`addReferences` 契约，但 `SessionInputShell` 未实现，导致类不符合接口；本轮补上类方法，`actions` 改为转发。
+- `ui-tool` 恢复图像结果的可读标签：`toolRowModel` 与 `resultText` 接受图像格式化回调，图片块在结果里读作「附件名 (尺寸)」而不是原始 JSON；`read-family-row` 的 `ToolFileInjected` 改从契约文件导入。
+- 剩余 42 条集中在四个已记录/待处理项：`ui-connector-account`(8，Host 远程缺失)、`ui-schedule`(6，33 条待译词条)、forge(6)、`client-runtime`(5)，其余零散 1-3 条。
