@@ -664,3 +664,8 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - 已移植旁问共用账单改动（SessionSpending 归属父会话、旁问隐藏额度读数），内核树与主线一致。
 - TS6059/TS6307 风暴的真正机制已查明：`ui-session-status` 的客户端叶子自身编译失败（`completionFailed` 造成的 TS2717 声明冲突 + 缺少 `pendingInteractions`），消费者因此回退到源码并触发 rootDir 归属错误。已移除无人消费的 `completionFailed`，TS2717 消除。
 - 关键发现：上游 `ui-session` 已提供 `statusSnapshot` / `sessionStatus` 服务与 `useSessionStatus` 钩子，`packages/client/ui-session-status` 整体成为重复实现。整体退役该包时消费者缺少类型增强，错误数从 172 升到 242，已回退。退役需要完整迁移 14 个消费者的类型引用与 GlobalStandardProps 增强，作为独立任务处理。
+
+## 内核 alpha.3 移植：第 10 轮记录（2026-11-30）
+
+- 完成 `packages/client/ui-session-status` 退役：主线 2026.11.30 版本已无此包，上游 `ui-session` 提供同一 `sessionStatus` 服务、`useSessionStatus` 钩子与 `SessionStatus` 类型。消费者改用 `@deepseek-ai/dsh-client-ui-session/client`，路径别名、清单依赖、工程引用一并移除。
+- 重要结论：退役后错误数从 172 升到 242，原因是此前引用链断裂导致若干客户端包被 tsc 跳过、从未参与检查。242 才是真实基线，新增的约 70 条集中在 `ui-plugin-manager`(17)、`client-ui-forge`(20)、`client-ui-cot-translation`(16)、`ui-connector-account`(8)、`ui-agent-team`(6) 等包，类型为本地化键与槽名漂移，与 `ui-settings-account` 同类。
