@@ -617,3 +617,12 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 **与 dsh-purge 社区对齐**：用仓库自己的工具验证而非手写比对——`node scripts/sync-armor-core.mjs --ref v1.7.25` 通过且 lock 未变，说明 `CORE_EN` 内嵌社区 `STRONG_INTRO` 原文、`BOOST_EN` 与 `lib/boost.js` 逐字相同（此前我用手写正则误判为不一致，原因是没反转义字符串字面量）。配置语义上，社区 `retryMax: 3` 与本 fork `maxPerTurn: 3` 一致；社区 v1.7.25 不含「破坏性操作」条款，该段是本 fork 自有，不存在可照抄的上游版本。
 
 **工具超时定位**：截图里的 `tool call timed out after 30000ms` 来自 `guard/timeout-policy`，预算是 `tool-fs-search` 的 `SEARCH_TIMEOUT_MS = 30_000`（另加 3 秒宽限）。该工具以 `--no-ignore --hidden` 调用 ripgrep，只剪 VCS 元数据目录，`node_modules` 等全部遍历；1.4M 文件的工作区上必然超时。三条处置：覆盖 `tool-fs-search.timeoutMs`、缩小 `path`、或把 `node_modules` 加入剪枝（后者会让显式搜索该目录返回空，未擅自改动）。
+## 内核升级：宿主面首次全绿，客户端面还剩 1086 项
+
+**已达成的**：合并树里 6 个门首次全过——原生插件、Host Typert、host compiler（141.9s）、Host bundle、CLI 产品版本、Desktop bundle。此前一直被宿主编译挡在门外，所以「只剩 1 个错误」是假象：真正的客户端面从未被编译到。
+
+**最后一个结构性阻塞的根因**：`packages/client/ui-session-status` 的宿主配置引用的是 `api/session-controller` 的 **host** 项目，而源码里导入的是 `/client` 入口；同一文件被两个面同时拥有，于是任何相对导入都会触发 `TS2878`（该诊断不报文件位置，是工程级诊断，只能靠逐项对照定位）。改为：导入换成 `@deepseek-ai/dsh-session/context`（宿主面声明合并走子路径，与主线同一策略），配置引用 `core/session` 的 host 项目、`session-controller` 改回 host 叶子。
+
+**连带修复**：三个 `tsconfig.base.json` 映射指向已搬迁的包根（`ui-slots`、`ui-primitives`、`ui-dockkit` 的入口已移到 `src/client/index.ts`，映射仍指向 `src` 目录），导致解析回退到未构建的 `lib` 声明；已改为指向 `src/client/index.ts`。
+
+**剩余**：客户端聚合 1086 个错误，集中在 `ui-conversation`(62)、`ui-sidebar-documentpreview`(50)、`ui-settings-account`(49)、`ui-workspace`(40) 等约 40 个包；错误码以 `TS1361`(218，类型只导入当值用)、`TS7006`(112，隐式 any)、`TS2739`(102，缺属性) 为主，都属于我们这侧客户端 API 与上游 alpha.3 的接口漂移，需要按包逐个对齐。
