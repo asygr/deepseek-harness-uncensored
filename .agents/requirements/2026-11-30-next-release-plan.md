@@ -705,3 +705,9 @@ git diff --name-only --diff-filter=U            # 同上，带路径
   - 定义并导出 `SessionDragType`（`application/x-dsh-session`），补回会话拖拽载荷类型。
 - 验证：`ui-workspace` 的 15 个测试失败在暂存本轮改动前后**完全一致**，属内核树既有问题，非本轮引入。
 - 客户端聚合 172 → 143。剩余集中在 `client-ui-forge`(20)、`ui-subagent`(19)、`client-ui-cot-translation`(16)、`ui-chat`(13)。
+
+## 内核 alpha.3 移植：第 16 轮记录（2026-11-30）
+
+- `client-ui-forge` 补齐变更请求面板的九组本地化词条（八个语言各自文本取自发布树）：`changes.empty`、`changes.emptyHint`、`changes.local.files`、`changes.local.refs`、`changes.title`、`refresh`、`header.label`、`checkout.copyWorktreePath`、`checkout.copyProjectPath`。forge 20 → 11。
+- 过程教训：该字典文件的非中文块带类型标注（`export const en: Record<ForgePanelKey, string> = {`），按 `export const X = {` 匹配会漏掉七种语言；另因 CRLF 与 `{count}` 占位符，朴素的花括号计数与行尾锚点都会失配。连续两次脚本改坏文件后回退，最终以显式语言→文本表逐块插入，`changes.title` 等键各出现 8 次、无重复。
+- 客户端聚合 143 → 134。剩余：`ui-subagent`(19)、`client-ui-cot-translation`(16)、`ui-chat`(13)、`client-ui-forge`(11)。
