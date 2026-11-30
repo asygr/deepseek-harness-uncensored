@@ -610,3 +610,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 **purge pin**：`sync-armor-core --check` 匹配 v1.7.25，三处夹具与 `product.json` 一致。
 
 **门禁现状**：typecheck 5 门全绿；四个受影响套件 98 项通过；`test:gui` 有 132 项失败，但全部落在本次提交未触碰的包（shortcuts、open-in-app、ui-layout、ui-sidebar-files 等），属既有漂移；`test:snapshot` 仍红，需要带密钥重录。
+## 复查四轮：余额曲线与社区对齐
+
+**余额曲线（两个缺陷，均已修）**。`d9a5163cd0` 已让跨缺口的上升走垂直；本轮发现密集采样下每两个采样点之间的小幅递增仍各画一段垂直，几百段 1px 宽的竖线叠起来在视觉上就是斜虚线——改成把连续上升当作一个事件，沿起点值水平延伸到段末再一次性垂直跳变（`3bc152f87c`）。随后复查发现合并后的上升若横跨无采样区间，`H` 会在缺口上画实线，等于给未观测区间补了不存在的余额——改为记录实线端点，端点不在段起点时新起子路径，缺口只由虚线表示（`52998d25b7`）。`ui-settings-account` 464 项通过，含两条新回归：连续递增只产生一次 `V`、跨缺口上升时实线不含 `H`。
+
+**与 dsh-purge 社区对齐**：用仓库自己的工具验证而非手写比对——`node scripts/sync-armor-core.mjs --ref v1.7.25` 通过且 lock 未变，说明 `CORE_EN` 内嵌社区 `STRONG_INTRO` 原文、`BOOST_EN` 与 `lib/boost.js` 逐字相同（此前我用手写正则误判为不一致，原因是没反转义字符串字面量）。配置语义上，社区 `retryMax: 3` 与本 fork `maxPerTurn: 3` 一致；社区 v1.7.25 不含「破坏性操作」条款，该段是本 fork 自有，不存在可照抄的上游版本。
+
+**工具超时定位**：截图里的 `tool call timed out after 30000ms` 来自 `guard/timeout-policy`，预算是 `tool-fs-search` 的 `SEARCH_TIMEOUT_MS = 30_000`（另加 3 秒宽限）。该工具以 `--no-ignore --hidden` 调用 ripgrep，只剪 VCS 元数据目录，`node_modules` 等全部遍历；1.4M 文件的工作区上必然超时。三条处置：覆盖 `tool-fs-search.timeoutMs`、缩小 `path`、或把 `node_modules` 加入剪枝（后者会让显式搜索该目录返回空，未擅自改动）。
