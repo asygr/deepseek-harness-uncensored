@@ -719,3 +719,11 @@ git diff --name-only --diff-filter=U            # 同上，带路径
   - 声明 `@deepseek-ai/dsh-agent-team` 依赖并安装 workspace 链接（该包 `/client` 子路径靠链接解析）；
   - 补 `list.less`、`list.more`、`list.foldName`、`indicator.running`、`hover.owner` 八语言词条（发布树无这些键，属内核独有功能，文本按既有措辞新写）。
 - 客户端聚合 134 → 108。剩余：`client-ui-cot-translation`(16)、`ui-chat`(13)、`ui-connector-account`(8)、`ui-agent-team`(6)、forge(6)、`session-inspector`(6)。
+
+## 内核 alpha.3 移植：第 18 轮记录（2026-11-30）
+
+- `client-ui-cot-translation` 清零（16 → 0）：该文件被重复粘贴了两套导入块（一套走 `ui-primitives` 根、一套走 `/client`），合并为一套并保留 `Select`。
+- `ui-chat` 13 → 2：登记 `conversation` 保活面（`SessionRetainFacetMap`）、声明 `conversation.chat.aside` 槽、补 `CompactionRowInjected` 注入契约与 `message.compaction.*` 词条。
+- **已知功能缺口（非类型问题）**：`compaction-summary` 页签类型在内核树中没有注册。打开方（ui-chat 的 compaction-preview）与渲染方（documentpreview 的 SummaryPreview）都在，中间缺注册环节，因此压缩摘要目前无法在侧栏打开；`openContent(kind, params, {key})` 的 DSHU 专用接口也不存在，已改用 `openTab(kind, { params })`，代价是丢失「重复打开同一摘要时聚焦已有页签」的语义。
+- 本地化教训：ui-chat 的语言块用 `...en` 展开继承英文，再覆盖个别键；把新键加进每个语言块会触发 TS2783（展开与显式同名属性）。新键只需加在 zh（键源）与 en 两块。
+- 客户端聚合 108 → 77。
