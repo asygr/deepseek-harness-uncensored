@@ -689,3 +689,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - 再次清理 1899 个被重新提交进 `src/` 的编译产物，并把 `ui-primitives` 测试里按旧目录布局写的导入（`../src/X.tsx` → `../src/client/X.tsx`）改对；此前 25 个测试套件因此无法加载。
 - 验证过 `overlay-presence` 的 3 个失败在**回退我的改动后仍然存在**，属内核树既有问题，非本轮引入。
 - 客户端聚合 181 → 172，`ui-settings-account` 1 条（`settings.notice` 组件的 props 与槽位 owner props 签名不匹配）。
+
+## 内核 alpha.3 移植：第 14 轮记录（2026-11-30）
+
+- 恢复侧栏上下文菜单的「当前目标」钩子：`WorkspaceBrowserInjected.hooks` 补 `contextMenuTarget` 声明，提供处接 `ctx.contextMenus.active`（内核此前只接了 `opener`，界面的菜单展开态因此失去依据）。
+- `SessionReferenceSourceMap` 补 `recentViews` 来源标签（该映射本就是声明合并可扩展的，各客户端包各自登记自己的来源）。
+- `ui-primitives` 的 `StateDot` 移植 `dashed` 外观：依赖会话的进行中工作画虚线环，与主体自身的实线环区分；`state-dot` 12 项测试通过。
+- 客户端聚合 172 → 154，`ui-workspace` 28 → 11。
