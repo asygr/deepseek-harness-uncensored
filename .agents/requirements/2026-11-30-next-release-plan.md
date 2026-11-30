@@ -734,3 +734,13 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - `ui-primitives` 的 `MarkdownText` 恢复 `tone`（`primary` / `secondary`），落到 `data-markdown-tone` 与两条配色规则——随问的回答文字强调色此前丢失。
 - 验证：`ui-chat` 的 58 个测试失败在暂存本轮改动前后**完全一致**，属既有问题。
 - 客户端聚合 77 → 74，`ui-chat` 13 → 0。
+
+## 内核 alpha.3 移植：第 20 轮记录（2026-11-30）
+
+- 客户端聚合 74 → 55。`ui-jobs`、`ui-reference` 清零：
+  - `ui-reference` 恢复文件引用插入能力：`SessionInput` 补 `canInsertReferences()` 与 `addReferences()`，facade 中实现为「按提及文本插入一次，交给编辑器重扫成 chip」，并把 `menu.addToChat`/`menu.addToChatFailed` 补进八语言；
+  - `ui-jobs` 补 `fold.less`、`indicator.running`、`kill.stopAria`、`live/settled.more`、`live/settled.foldName` 八语言文案。
+- 合并三处被重复粘贴的导入块（agent-team 的 TeamModeToggle、voice-input 的 MicrophonePicker、session-inspector 的 View），TS2300 清零。
+- **两个已记录的缺口**：
+  1. `ui-connector-account`(8)：其 Host 侧远程命名空间 `connectorAccounts` 不在本仓，`ClientRemote` 的成员由 typert 生成器产出，无法在客户端侧补齐；该包未被任何 bundle 挂载，但被 10 余个 connector/mcp 包以类型依赖引用，不能简单退役。
+  2. `ui-schedule`(6)：推荐目录有 8 个推荐 id、每个 4 个键加标题共 33 个词条，八语言文案需人工撰写，属翻译任务而非类型任务。
