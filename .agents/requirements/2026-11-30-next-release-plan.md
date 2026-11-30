@@ -766,3 +766,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - `client-runtime`：测试装配从包根导入 `bootClient`/`mountClient`/`assertEntriesActive`，但根入口只转出 4 个符号；改为按子路径 `.../src/boot-client.ts`、`.../src/mount.ts` 导入。固定主题快照补 `sunLocation`（取产品默认值）。
 - **设置通用页存在行为变化，需要产品侧确认**：该页本来自带「分组标题 + 卡片」结构，分组账本（`groups` 钩子）在本树中没有任何生产者；上游各包注册的是扁平的 `settings.general.item` 行。本轮让页面同时渲染扁平条目并提供空的分组账本，于是**设置页的分组标题不再出现**，行项目前是平铺的。若需要恢复分组外观，需要为 `groups` 重新引入生产者（把扁平条目按归属归组）。
 - 剩余 30 条：`ui-connector-account`(8)、`ui-schedule`(6)、liveshare(3)、documentpreview(2)、零散 1 条若干。
+
+## 内核 alpha.3 移植：第 24 轮记录（2026-11-30）
+
+- 客户端聚合 30 → 27，liveshare 清零。
+- LiveShare 的「观看者端点访问分类表」必须覆盖本次构建能调用的每个远程端点，缺一行或多一行都编译失败。做法：以发布树的 255 行表为基准补齐内核缺失的 64 行（`spending/*` 等），再按编译反馈剔除本构建不存在的陈旧行——`sessionStatus/*`（退役包）、`connectorAccounts/*`（Host 远程不存在）、`actionCards/act`、`pluginRecommendations/describe`、`liveshareShares/reconnect` 等。
+- 这张表是**安全相关的**：`reader-*` 决定分享观看者能调用什么，`owner-only` 拒绝。因此新增行一律沿用发布树的分类，不自行判断；找不到参照的端点按「本构建不可调用」删除（`connectorAccounts/*` 即属此类，与第 20 轮的结论一致）。
+- 剩余 27 条：`ui-connector-account`(8)、`ui-schedule`(6)、`ui-sidebar-documentpreview`(2)，以及 brand-official / conversation / mode-materials / model-selection / settings-account 各 1 条。
