@@ -104,3 +104,14 @@ it('collapses a run of increases into one vertical jump', () => {
   expect((chart.increases ?? '').match(/V/gu) ?? []).toHaveLength(1)
   expect((chart.increases ?? '').match(/M/gu) ?? []).toHaveLength(1)
 })
+
+it('keeps a rise that spans an unobserved interval out of the solid line', () => {
+  const dense = Array.from({ length: 6 }, (_, index) => ({ time: index * 15_000, value: 100 }))
+  const far = dense[5]!.time + 2 * 3_600_000
+  const chart = balanceChart([...dense, { time: far, value: 120 }, { time: far + 15_000, value: 140 }],
+    { stepIncreases: true, dashes: true })
+  expect((chart.increases ?? '').match(/V/gu) ?? []).toHaveLength(1)
+  expect(chart.gaps).not.toBe('')
+  // The solid curve restarts after the gap instead of bridging it with a horizontal.
+  expect(chart.path).not.toMatch(/H/u)
+})

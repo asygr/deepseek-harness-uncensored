@@ -171,6 +171,8 @@ export function balanceChart(
   let previous = first
   /** Y the drawn line sits at; a run of increases holds it until the run ends. */
   let anchor = first.y
+  /** Point the solid path currently ends at, so a gap never gets a solid span. */
+  let pathAt = { x: first.x, y: first.y }
   for (let index = 1; index < coords.length; index += 1) {
     const current = atIndex(coords, index)
     const next = coords[index + 1]
@@ -185,11 +187,16 @@ export function balanceChart(
         && !compressedEnds.has(next.index)
         && !(gaps !== undefined && atIndex(gaps, next.index) !== atIndex(gaps, current.index))
       if (flat || gap) missing += `M${previous.x},${anchor} H${current.x} `
-      else path += ` H${current.x}`
+      else if (pathAt.x === previous.x && pathAt.y === anchor) path += ` H${current.x}`
+      // The solid line ended elsewhere (a gap or a compressed run), so this segment
+      // starts a new subpath instead of bridging the interval with a solid line.
+      else path += ` M${current.x},${anchor}`
+      if (!(flat || gap)) pathAt = { x: current.x, y: anchor }
       if (!continuing) {
         path += ` M${current.x},${current.y}`
         increases += `M${current.x},${anchor} V${current.y} `
         anchor = current.y
+        pathAt = { x: current.x, y: current.y }
       }
       previous = current
       continue
@@ -204,11 +211,13 @@ export function balanceChart(
       }
     } else path += ` L${current.x},${current.y}`
     anchor = current.y
+    pathAt = { x: current.x, y: current.y }
     previous = current
   }
   const series = { kind: 'series' as const, points, range, positions }
   if (!stepIncreases && runs.length === 0 && missing === '') return series
-  return { ...series, path, increases: increases.trimEnd(), compressed: compressed.trimEnd(), gaps: missing.trimEnd() }}
+  return { ...series, path, increases: increases.trimEnd(), compressed: compressed.trimEnd(), gaps: missing.trimEnd() }
+}
 
 function downsample(items: readonly BalanceChartSample[], max: number): number[] {
   if (items.length <= max) return items.map((_sample, index) => index)
