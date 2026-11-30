@@ -659,3 +659,8 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 ## 缺口清单已独立成文
 
 完整清单见 [2026-11-30-release-gap-list.md](2026-11-30-release-gap-list.md)：A 内核（宿主已完成、客户端 1247 错/62 包、176 个补回文件、重命名联动、alpha.2 历史遗漏 13 包、新功能挂载、kernel pin）；B 自有功能保留复验 12 项；C 测试与门禁（快照 262、test:gui 132、两处既有门禁红）；D 已知限制 5 条；E 打包与发布；F 建议执行顺序。
+## 内核 alpha.3 移植：第 9 轮记录（2026-11-30）
+
+- 已移植旁问共用账单改动（SessionSpending 归属父会话、旁问隐藏额度读数），内核树与主线一致。
+- TS6059/TS6307 风暴的真正机制已查明：`ui-session-status` 的客户端叶子自身编译失败（`completionFailed` 造成的 TS2717 声明冲突 + 缺少 `pendingInteractions`），消费者因此回退到源码并触发 rootDir 归属错误。已移除无人消费的 `completionFailed`，TS2717 消除。
+- 关键发现：上游 `ui-session` 已提供 `statusSnapshot` / `sessionStatus` 服务与 `useSessionStatus` 钩子，`packages/client/ui-session-status` 整体成为重复实现。整体退役该包时消费者缺少类型增强，错误数从 172 升到 242，已回退。退役需要完整迁移 14 个消费者的类型引用与 GlobalStandardProps 增强，作为独立任务处理。
