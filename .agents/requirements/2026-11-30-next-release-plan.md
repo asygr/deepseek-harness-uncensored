@@ -773,3 +773,10 @@ git diff --name-only --diff-filter=U            # 同上，带路径
 - LiveShare 的「观看者端点访问分类表」必须覆盖本次构建能调用的每个远程端点，缺一行或多一行都编译失败。做法：以发布树的 255 行表为基准补齐内核缺失的 64 行（`spending/*` 等），再按编译反馈剔除本构建不存在的陈旧行——`sessionStatus/*`（退役包）、`connectorAccounts/*`（Host 远程不存在）、`actionCards/act`、`pluginRecommendations/describe`、`liveshareShares/reconnect` 等。
 - 这张表是**安全相关的**：`reader-*` 决定分享观看者能调用什么，`owner-only` 拒绝。因此新增行一律沿用发布树的分类，不自行判断；找不到参照的端点按「本构建不可调用」删除（`connectorAccounts/*` 即属此类，与第 20 轮的结论一致）。
 - 剩余 27 条：`ui-connector-account`(8)、`ui-schedule`(6)、`ui-sidebar-documentpreview`(2)，以及 brand-official / conversation / mode-materials / model-selection / settings-account 各 1 条。
+
+## 内核 alpha.3 移植：第 25 轮记录（2026-11-30）
+
+- **重大发现：之前那个「27 条」是假的。** `tsconfig.client.json` 里仍有一条指向已退役 `ui-session-status` 的工程引用；`tsc -b` 遇到不可解析的引用会跳过一大片测试工程，于是那些工程从未被类型检查。删掉这条悬挂引用后，真实错误数是 **413**。
+- 构成：`TS2739` 102 条全部是测试夹具构造的 `GlobalStandardProps` 缺成员（缺 `useDocumentPortal`、`useDocumentViewport`、`useTheme`、`useMediaQuery`、`useMobile*` 等标准钩子）；`TS2305` 若干是 `@deepseek-ai/dsh-client-test-runtime` 少了导出（`syncedConfig`、`FALLBACK_LOCALE`、`LocaleRuntime` 一类）；其余是测试引用了已改名/已移除的 API（`openContent`、`recallHistory`、`markSession` 等）。
+- 引用插入能力改为可选声明（`InputActions` 与 `SessionInput` 上的 `canInsertReferences`/`addReferences`），`ui-reference` 按能力探测——这样不必改动上百个夹具，缺能力时菜单项照旧禁用。
+- 结论：测试面的收敛是一个独立工作流（约 400 条、跨 20 余个包），适合用 codemod 批量补齐夹具后逐包验证，不适合在长会话末尾手工扫。
